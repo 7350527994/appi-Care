@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Patients - Appi Care</title>
+    <link rel="stylesheet" href="/css/welcomeStyle.css">
+    <link rel="stylesheet" href="/css/patientStyle.css">
+    <script src="/js/popupScript.js"></script>
+    <link rel="stylesheet" href="/css/popupStyle.css">
+
+</head>
+<body>
+    <!-- Header -->
+    <div id="header"></div>
+
+    <main class="stats-section">
+        <div class="header-content">
+
+            <div class="page-info">
+            </div>
+
+            <div class="header-right">
+                <div class="header-actions" style="padding-bottom: 5px;">
+                    <button class="action-btn secondary" onclick="importData()">📥 Import</button>
+                    <button class="action-btn secondary" onclick="exportData()">📤 Export</button>
+                    <button class="action-btn primary" onclick="addNewPatient()">+ Add Patient</button>
+                </div>
+            </div>
+        </div>
+                
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon patients">👥</div>
+                    <div class="stat-change positive">+12%</div>
+                </div>
+                <div class="stat-number">1,247</div>
+                <div class="stat-label">Total Patients</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon new">📈</div>
+                    <div class="stat-change positive">+15%</div>
+                </div>
+                <div class="stat-number">89</div>
+                <div class="stat-label">New This Month</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon active">⚡</div>
+                    <div class="stat-change positive">+8%</div>
+                </div>
+                <div class="stat-number">342</div>
+                <div class="stat-label">Active Cases</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon critical">🚨</div>
+                    <div class="stat-change positive">-5%</div>
+                </div>
+                <div class="stat-number">23</div>
+                <div class="stat-label">Critical Cases</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-section">
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Search patients by name, ID, phone, or email..." id="searchInput">
+            </div>
+            <div class="filter-group">
+                <select class="filter-select" id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="healthy">Healthy</option>
+                    <option value="attention">Needs Attention</option>
+                    <option value="critical">Critical</option>
+                </select>
+                <select class="filter-select" id="genderFilter">
+                    <option value="">All Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+                <select class="filter-select" id="ageFilter">
+                    <option value="">All Ages</option>
+                    <option value="0-18">0-18 years</option>
+                    <option value="19-35">19-35 years</option>
+                    <option value="36-60">36-60 years</option>
+                    <option value="60+">60+ years</option>
+                </select>
+                <select class="filter-select" id="sortBy">
+                    <option value="name">Sort by Name</option>
+                    <option value="date">Sort by Date Added</option>
+                    <option value="lastVisit">Sort by Last Visit</option>
+                    <option value="age">Sort by Age</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="patients-table">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Last Visit</th>
+                            <th>Doctor</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientsTableBody">
+                        <!-- Rows populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            <button class="page-btn" onclick="changePage(-1)">‹ Previous</button>
+            <button class="page-btn active" onclick="goToPage(1)">1</button>
+            <button class="page-btn" onclick="goToPage(2)">2</button>
+            <button class="page-btn" onclick="goToPage(3)">3</button>
+            <button class="page-btn" onclick="changePage(1)">Next ›</button>
+        </div>
+    </main>
+
+    <!-- Original Patient Details Modal -->
+    <div class="modal-overlay" id="patientModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>Patient Details</h2>
+                <button class="modal-close" onclick="closePatientModal()">×</button>
+            </div>
+            <div class="patient-profile">
+                <div class="profile-avatar" id="modalAvatar">JS</div>
+                <div class="profile-info">
+                    <h2 id="modalName">John Smith</h2>
+                    <p id="modalId">Patient ID: P001247</p>
+                    <div class="status-badge healthy" id="modalStatus">Healthy</div>
+                </div>
+            </div>
+            <div class="profile-details" id="modalDetails">
+                <!-- Details populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Patient Modal -->
+    <div class="modal-overlay" id="addPatientModal">
+        <div class="add-patient-modal">
+            <div class="modal-header">
+                <h2>👤 Add New Patient</h2>
+                <button class="modal-close" onclick="closeAddPatientModal()">×</button>
+            </div>
+
+            <form id="addPatientForm" class="form-container">
+                <!-- Success/Error Messages -->
+                <div class="success-message" id="successMessage">
+                    ✅ Patient added successfully!
+                </div>
+                <div class="error-message" id="errorMessage">
+                    ❌ Please fill in all required fields.
+                </div>
+
+                <!-- Personal Information -->
+                <div class="form-section">
+                    <h3 class="section-title">👤 Personal Information</h3>
+                    <div class="form-grid">
+                        <input type="hidden" id="patientIdHidden">
+                        <div class="form-group">
+                            <label class="form-label">First Name <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Middle Name</label>
+                            <input type="text" class="form-input" id="middleName">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="lastName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date of Birth <span class="required">*</span></label>
+                            <input type="Date" class="form-input" id="dateOfBirth" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gender <span class="required">*</span></label>
+                            <div class="form-radio-group">
+                                <label class="radio-option">
+                                    <input type="radio" name="gender" value="Male" class="radio-input" required>
+                                    <span>Male</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="gender" value="Female" class="radio-input" required>
+                                    <span>Female</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="gender" value="Other" class="radio-input" required>
+                                    <span>Other</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Blood Type</label>
+                            <select class="form-select" id="bloodType">
+                                <option value="">Select Blood Type</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Marital Status</label>
+                            <select class="form-select" id="maritalStatus">
+                                <option value="">Select Status</option>
+                                <option value="Single">Single</option>
+                                <option value="Married">Married</option>
+                                <option value="Divorced">Divorced</option>
+                                <option value="Widowed">Widowed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nationality</label>
+                            <select class="form-select" id="nationality">
+                                <option value="">Select Nationality</option>
+                                <option value="Indian">Indian</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Occupation</label>
+                            <select class="form-select" id="occupation">
+                                <option value="">Select Occupation</option>
+                                <option value="Private Sector">Private Sector</option>
+                                <option value="Government Sector">Government Sector</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gov Id Type</label>
+                            <select class="form-select" id="govIdType">
+                                <option value="">Select ID Type</option>
+                                <option value="PAN">PAN</option>
+                                <option value="Adhar Card">Adhar Card</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">ID No. <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="govIdNo" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="form-section">
+                    <h3 class="section-title">📞 Contact Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Phone Number <span class="required">*</span></label>
+                            <input type="tel" class="form-input" id="phone" placeholder="+1 (555) 123-4567" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" id="email" placeholder="patient@example.com">
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Address <span class="required">*</span></label>
+                            <textarea class="form-textarea" id="address" placeholder="Enter full address" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">City <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="city" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">State/Province <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="state" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">ZIP/Postal Code <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="zipCode" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Contact -->
+                <div class="form-section">
+                    <h3 class="section-title">🚨 Emergency Contact</h3>
+                    <div class="emergency-contact-section">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Contact Name <span class="required">*</span></label>
+                                <input type="text" class="form-input" id="emergencyName" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Relationship <span class="required">*</span></label>
+                                <input type="text" class="form-input" id="emergencyRelation" placeholder="e.g., Spouse, Parent, Sibling" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Phone Number <span class="required">*</span></label>
+                                <input type="tel" class="form-input" id="emergencyPhone" placeholder="+1 (555) 123-4567" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical Information -->
+                <div class="form-section">
+                    <h3 class="section-title">🏥 Medical Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Height</label>
+                            <input type="text" class="form-input" id="height">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Weight</label>
+                            <input type="text" class="form-input" id="weight">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Patient Health Status</label>
+                            <select class="form-select" id="healthStatus">
+                                <option value="">Select Status</option>
+                                <option value="Healthy">Healthy</option>
+                                <option value="Attention">Attention</option>
+                                <option value="Critical">Critical</option>
+                                <option value="Recovering">Recovering</option>
+                                <option value="Chronic">Chronic</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Insurance Provider</label>
+                            <input type="text" class="form-input" id="insuranceProvider" placeholder="e.g., Blue Cross Blue Shield">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Insurance Policy Number</label>
+                            <input type="text" class="form-input" id="insuranceNumber" placeholder="Policy number">
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Known Allergies</label>
+                            <textarea class="form-textarea" id="allergies" placeholder="List any known allergies (medications, foods, environmental, etc.)"></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Current Medications</label>
+                            <textarea class="form-textarea" id="medications" placeholder="List current medications and dosages"></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Medical History</label>
+                            <textarea class="form-textarea" id="medicalHistory" placeholder="Previous surgeries, chronic conditions, family history, etc."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Past Appointment -->
+                <div class="form-section">
+                    <h3 class="section-title">🏥Appointment Deatils</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Last Visited On</label>
+                            <input type="Date" class="form-input" id="pastAppointmentDate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Visited To</label>
+                            <select class="form-select" id="visitedDoctor">
+                                <option value="">Select Doctor</option>
+                                <option value="Dr. Smith">Dr. Smith</option>
+                                <option value="Dr. Johnson">Dr. Johnson</option>
+                                <option value="Dr. Brown">Dr. Brown</option>
+                                <option value="Dr. Wilson">Dr. Wilson</option>
+                                <option value="Dr. Martinez">Dr. Martinez</option>
+                                <option value="Dr. Davis">Dr. Davis</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Comments</label>
+                            <input type="text" class="form-input" id="comments" placeholder="e.g., Dr. Comments">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Current Appointment Scheduled On</label>
+                            <input type="Date" class="form-input" id="apppointmentDate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Assigned Doctor</label>
+                            <select class="form-select" id="assignedDoctor">
+                                <option value="">Select Doctor</option>
+                                <option value="Dr. Smith">Dr. Smith</option>
+                                <option value="Dr. Johnson">Dr. Johnson</option>
+                                <option value="Dr. Brown">Dr. Brown</option>
+                                <option value="Dr. Wilson">Dr. Wilson</option>
+                                <option value="Dr. Martinez">Dr. Martinez</option>
+                                <option value="Dr. Davis">Dr. Davis</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Current Dr. Comments</label>
+                            <input type="text" class="form-input" id="curComments" placeholder="e.g., Dr. Comments">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Notes -->
+                <div class="form-section">
+                    <h3 class="section-title">📝 Additional Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label class="form-label">Reason for Visit</label>
+                            <textarea class="form-textarea" id="visitReason" placeholder="Initial complaint or reason for seeking care"></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Additional Notes</label>
+                            <textarea class="form-textarea" id="additionalNotes" placeholder="Any other relevant information"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeAddPatientModal()">
+                    ❌ Cancel
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                    🔄 Clear Form
+                </button>
+                <button type="submit" class="btn btn-primary" onclick="savePatient()">
+                    <span id="saveButtonText">💾 Save Patient</span>
+                    <div class="loading-spinner" id="saveSpinner" style="display: none;"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/welcomeScript.js"></script>
+    <script>
+        // load header.html content into the #header div
+        fetch('/header')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('header').innerHTML = data;
+        });
+    </script>
+    <script src="/js/headerScript.js"></script>
+    <script src="/js/patientScript.js"></script>

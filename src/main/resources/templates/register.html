@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Welcome to Appi</title>
+    <script src="/js/popupScript.js"></script>
+    <link rel="stylesheet" href="/css/loginStyle.css">
+    <link rel="stylesheet" href="/css/popupStyle.css">
+    <style>
+        body {
+            min-height: 100vh;
+            padding: 20px;
+            overflow: overlay;
+            height: unset;       
+        }
+        .login-container {
+            max-height: unset;
+            overflow-y: unset;
+        }
+    </style>
+</head>
+<body>
+    <div id="popup-container"></div>
+    <div class="login-container">
+        <div class="logo">
+            <h1>Appi</h1>
+            <p>Create your account</p>
+        </div>
+
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="firstName">First Name</label>
+                <input type="text" id="firstName" name="firstName" placeholder="Enter your first name" required>
+                <div class="error-message" id="firstNameError">Please enter your first name</div>
+            </div>
+
+            <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input type="text" id="lastName" name="lastName" placeholder="Enter your last name" required>
+                <div class="error-message" id="lastNameError">Please enter your last name</div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                <div class="error-message" id="emailError">Please enter a valid email address</div>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Choose a username" required>
+                <div class="error-message" id="usernameError">Username must be at least 3 characters</div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div style="position: relative;">
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('password')">👁️</button>
+                </div>
+                <div class="error-message" id="passwordError">Password must be at least 6 characters</div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <div style="position: relative;">
+                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">👁️</button>
+                </div>
+                <div class="error-message" id="confirmPasswordError">Passwords do not match</div>
+            </div>
+
+            <button type="submit" class="login-btn">Sign Up</button>
+            
+        </form>
+
+        <div class="divider">
+            <span>Already have an account?</span>
+        </div>
+
+        <div class="register-section">
+            <button type="button" class="register-btn" onclick="goToSignIn()">Sign In</button>
+        </div>
+    </div>
+
+    <script src="/js/registerScript.js"></script>
+
+    <script>
+        // Toggle password visibility for any field
+        function togglePassword(fieldId) {
+            const input = document.getElementById(fieldId);
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        // Redirect to sign-in page (can adjust logic)
+        function goToSignIn() {
+            window.location.href = '/login'; // Redirect after OK is clicked
+        }
+
+        /*popup.success('Hello from popup!', {
+                onConfirm: () => {
+                    window.location.href = '/login'; // Redirect after OK is clicked
+                }
+            });*/
+    </script>
+</body>
+</html>
