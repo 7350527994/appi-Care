@@ -80,5 +80,16 @@ public class UserController {
         }
     }
 
+    @PostMapping("/logout")
+    public ResponseEntity<Map<String, String>> logout(HttpSession session) {
+        // Invalidate the session
+        session.invalidate();
+
+        // Prepare response
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Logged out successfully.");
+        return ResponseEntity.ok(response);
+    }
+
 }
 

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Management - Appi Care</title>
+    <link rel="stylesheet" href="/css/welcomeStyle.css">
+    <link rel="stylesheet" href="/css/patientStyle.css">
+    <script src="/js/popupScript.js"></script>
+    <link rel="stylesheet" href="/css/popupStyle.css">
+    
+</head>
+<body>
+    <!-- Header -->
+    <div id="header"></div>
+
+    <main class="stats-section">
+        <div class="page-actions">
+            <button class="action-btn secondary" onclick="importDoctors()">📥 Import</button>
+            <button class="action-btn secondary" onclick="exportDoctors()">📤 Export</button>
+            <button class="action-btn primary" onclick="addNewDoctor()">+ Add Doctor</button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon doctors">👨‍⚕️</div>
+                    <div class="stat-change positive">+8%</div>
+                </div>
+                <div class="stat-number">24</div>
+                <div class="stat-label">Total Doctors</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon on-duty">⚡</div>
+                    <div class="stat-change positive">+2</div>
+                </div>
+                <div class="stat-number">8</div>
+                <div class="stat-label">On Duty Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon specialties">🏥</div>
+                    <div class="stat-change positive">+1</div>
+                </div>
+                <div class="stat-number">12</div>
+                <div class="stat-label">Specialties</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon appointments">📅</div>
+                    <div class="stat-change positive">+25%</div>
+                </div>
+                <div class="stat-number">156</div>
+                <div class="stat-label">Today's Appointments</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-section">
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Search doctors by name, ID, specialty, or department..." id="searchInput">
+            </div>
+            <div class="filter-group">
+                <select class="filter-select" id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="on-duty">On Duty</option>
+                    <option value="off-duty">Off Duty</option>
+                    <option value="vacation">On Vacation</option>
+                </select>
+                <select class="filter-select" id="specialtyFilter">
+                    <option value="">All Specialties</option>
+                    <option value="cardiology">Cardiology</option>
+                    <option value="neurology">Neurology</option>
+                    <option value="orthopedics">Orthopedics</option>
+                    <option value="pediatrics">Pediatrics</option>
+                    <option value="general">General Medicine</option>
+                    <option value="surgery">Surgery</option>
+                </select>
+                <select class="filter-select" id="departmentFilter">
+                    <option value="">All Departments</option>
+                    <option value="emergency">Emergency</option>
+                    <option value="icu">ICU</option>
+                    <option value="outpatient">Outpatient</option>
+                    <option value="surgery">Surgery</option>
+                    <option value="pediatrics">Pediatrics</option>
+                </select>
+                <select class="filter-select" id="sortBy">
+                    <option value="name">Sort by Name</option>
+                    <option value="specialty">Sort by Specialty</option>
+                    <option value="experience">Sort by Experience</option>
+                    <option value="patients">Sort by Patient Load</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="doctors-table">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Specialty</th>
+                            <th>Department</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Experience</th>
+                            <th>Patient Load</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="doctorsTableBody">
+                        <!-- Rows populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            <button class="page-btn" onclick="changePage(-1)">‹ Previous</button>
+            <button class="page-btn active" onclick="goToPage(1)">1</button>
+            <button class="page-btn" onclick="goToPage(2)">2</button>
+            <button class="page-btn" onclick="goToPage(3)">3</button>
+            <button class="page-btn" onclick="changePage(1)">Next ›</button>
+        </div>
+    </main>
+
+    <!-- Doctor Details Modal -->
+    <div class="modal-overlay" id="doctorModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>Doctor Details</h2>
+                <button class="modal-close" onclick="closeDoctorModal()">×</button>
+            </div>
+            <div class="doctor-profile">
+                <div class="profile-avatar" id="modalAvatar">JS</div>
+                <div class="profile-info">
+                    <h2 id="modalName">Dr. John Smith</h2>
+                    <p id="modalId">Doctor ID: D001</p>
+                    <div class="status-badge active" id="modalStatus">Active</div>
+                </div>
+            </div>
+            <div class="profile-details" id="modalDetails">
+                <!-- Details populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Doctor Modal -->
+    <div class="modal-overlay" id="addDoctorModal">
+        <div class="add-doctor-modal">
+            <div class="modal-header">
+                <h2>👨‍⚕️ Add New Doctor</h2>
+                <button class="modal-close" onclick="closeAddDoctorModal()">×</button>
+            </div>
+
+            <form id="addDoctorForm" class="form-container">
+                <!-- Success/Error Messages -->
+                <div class="success-message" id="successMessage">
+                    ✅ Doctor added successfully!
+                </div>
+                <div class="error-message" id="errorMessage">
+                    ❌ Please fill in all required fields.
+                </div>
+
+                <!-- Personal Information -->
+                <div class="form-section">
+                    <h3 class="section-title">👤 Personal Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">First Name <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="lastName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date of Birth <span class="required">*</span></label>
+                            <input type="date" class="form-input" id="dateOfBirth" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gender <span class="required">*</span></label>
+                            <div class="form-radio-group">
+                                <label class="radio-option">
+                                    <input type="radio" name="gender" value="Male" class="radio-input" required>
+                                    <span>Male</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="gender" value="Female" class="radio-input" required>
+                                    <span>Female</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="gender" value="Other" class="radio-input" required>
+                                    <span>Other</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Employee ID <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="employeeId" placeholder="D001" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">National ID/SSN <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="nationalId" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="form-section">
+                    <h3 class="section-title">📞 Contact Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Phone Number <span class="required">*</span></label>
+                            <input type="tel" class="form-input" id="phone" placeholder="+1 (555) 123-4567" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address <span class="required">*</span></label>
+                            <input type="email" class="form-input" id="email" placeholder="doctor@hospital.com" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Address <span class="required">*</span></label>
+                            <textarea class="form-textarea" id="address" placeholder="Enter full address" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">City <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="city" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">State/Province <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="state" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">ZIP/Postal Code <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="zipCode" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Professional Information -->
+                <div class="form-section">
+                    <h3 class="section-title">🏥 Professional Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Medical License Number <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="licenseNumber" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">License Expiry Date <span class="required">*</span></label>
+                            <input type="date" class="form-input" id="licenseExpiry" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Specialty <span class="required">*</span></label>
+                            <select class="form-select" id="specialty" required>
+                                <option value="">Select Specialty</option>
+                                <option value="Cardiology">Cardiology</option>
+                                <option value="Neurology">Neurology</option>
+                                <option value="Orthopedics">Orthopedics</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="General Medicine">General Medicine</option>
+                                <option value="Surgery">Surgery</option>
+                                <option value="Dermatology">Dermatology</option>
+                                <option value="Psychiatry">Psychiatry</option>
+                                <option value="Radiology">Radiology</option>
+                                <option value="Emergency Medicine">Emergency Medicine</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Department <span class="required">*</span></label>
+                            <select class="form-select" id="department" required>
+                                <option value="">Select Department</option>
+                                <option value="Emergency">Emergency</option>
+                                <option value="ICU">ICU</option>
+                                <option value="Outpatient">Outpatient</option>
+                                <option value="Surgery">Surgery</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="Cardiology">Cardiology</option>
+                                <option value="Neurology">Neurology</option>
+                                <option value="Orthopedics">Orthopedics</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Years of Experience <span class="required">*</span></label>
+                            <input type="number" class="form-input" id="experience" min="0" max="50" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Employment Type <span class="required">*</span></label>
+                            <select class="form-select" id="employmentType" required>
+                                <option value="">Select Type</option>
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Contract">Contract</option>
+                                <option value="Consultant">Consultant</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Join Date <span class="required">*</span></label>
+                            <input type="date" class="form-input" id="joinDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Base Salary</label>
+                            <input type="number" class="form-input" id="baseSalary" placeholder="Annual salary">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Education & Qualifications -->
+                <div class="form-section">
+                    <h3 class="section-title">🎓 Education & Qualifications</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Medical School <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="medicalSchool" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Graduation Year <span class="required">*</span></label>
+                            <input type="number" class="form-input" id="graduationYear" min="1950" max="2025" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Board Certifications</label>
+                            <textarea class="form-textarea" id="certifications" placeholder="List board certifications, fellowships, etc."></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Additional Qualifications</label>
+                            <textarea class="form-textarea" id="qualifications" placeholder="Additional degrees, certifications, training"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schedule & Availability -->
+                <div class="form-section">
+                    <h3 class="section-title">⏰ Schedule & Availability</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Working Days</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-option">
+                                    <input type="checkbox" name="workingDays" value="Monday" class="checkbox-input">
+                                    <span>Monday</span>
+                                </label>
+                                <label class="checkbox-option">
+                                    <input type="checkbox" name="workingDays" value="Tuesday" class="checkbox-input">
+                                    <span>Tuesday</span>
+                                </label>
+                                <label class="checkbox-option">
+                                    <input type="checkbox" name="workingDays" value="Wednesday" class="checkbox-input">
+                                    <span>Wednesday</span>
+                                </label>
+                                <label class="checkbox-option">
+                                    <input type="checkbox" name="workingDays" value="Thursday" class="checkbox-input">
+                                    <span>Thursday</span>
+                                </label>
+                                <label class="checkbox-option">
+                                    <input type="checkbox" name="workingDays" value="Friday" class="checkbox-input">
+                                    <span>Friday</span>
+                                </label>
+                                <label class="checkbox-option">
+                                    <input type="checkbox" name="workingDays" value="Saturday" class="checkbox-input">
+                                    <span>Saturday</span>
+                                </label>
+                                <label class="checkbox-option">
+                                    <input type="checkbox" name="workingDays" value="Sunday" class="checkbox-input">
+                                    <span>Sunday</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Start Time</label>
+                            <input type="time" class="form-input" id="startTime" value="08:00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">End Time</label>
+                            <input type="time" class="form-input" id="endTime" value="17:00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Max Patients Per Day</label>
+                            <input type="number" class="form-input" id="maxPatients" min="1" max="50" value="20">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Contact -->
+                <div class="form-section">
+                    <h3 class="section-title">🚨 Emergency Contact</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Contact Name <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="emergencyName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Relationship <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="emergencyRelation" placeholder="e.g., Spouse, Parent, Sibling" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number <span class="required">*</span></label>
+                            <input type="tel" class="form-input" id="emergencyPhone" placeholder="+1 (555) 123-4567" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Notes -->
+                <div class="form-section">
+                    <h3 class="section-title">📝 Additional Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label class="form-label">Languages Spoken</label>
+                            <input type="text" class="form-input" id="languages" placeholder="e.g., English, Spanish, French">
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Research Interests</label>
+                            <textarea class="form-textarea" id="researchInterests" placeholder="Research areas, publications, ongoing studies"></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Additional Notes</label>
+                            <textarea class="form-textarea" id="additionalNotes" placeholder="Any other relevant information"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeAddDoctorModal()">
+                    ❌ Cancel
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="clearDoctorForm()">
+                    🔄 Clear Form
+                </button>
+                <button type="submit" class="btn btn-primary" onclick="saveDoctor()">
+                    <span id="saveButtonText">💾 Save Doctor</span>
+                    <div class="loading-spinner" id="saveSpinner" style="display: none;"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/welcomeScript.js"></script>
+    <script>
+        // Load header.html content into the #header div
+        fetch('/header')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('header').innerHTML = data;
+        });
+
+        // Mock doctor data
+        const doctorsData = [
+            {
+                id: 'D001', name: 'Dr. John Smith', specialty: 'Cardiology', department: 'Cardiology',
+                phone: '+1 (555) 123-4567', email: 'john.smith@hospital.com',
+                status: 'active', experience: 15, patientLoad: 25,
+                licenseNumber: 'MD123456', joinDate: '2010-03-15',
+                education: 'Harvard Medical School', graduationYear: 2005
+            },
+            {
+                id: 'D002', name: 'Dr. Sarah Johnson', specialty: 'Pediatrics', department: 'Pediatrics',
+                phone: '+1 (555) 987-6543', email: 'sarah.johnson@hospital.com',
+                status: 'on-duty', experience: 12, patientLoad: 18,
+                licenseNumber: 'MD789012', joinDate: '2013-08-20',
+                education: 'Johns Hopkins Medical School', graduationYear: 2008
+            },
+            {
+                id: 'D003', name: 'Dr. Michael Brown', specialty: 'Neurology', department: 'Neurology',
+                phone: '+1 (555) 456-7890', email: 'michael.brown@hospital.com',
+                status: 'active', experience: 20, patientLoad: 22,
+                licenseNumber: 'MD345678', joinDate: '2008-01-10',
+                education: 'Stanford Medical School', graduationYear: 2003
+            },
+            {
+                id: 'D004', name: 'Dr. Emily Wilson', specialty: 'Emergency Medicine', department: 'Emergency',
+                phone: '+1 (555) 321-6547', email: 'emily.wilson@hospital.com',
+                status: 'on-duty', experience: 8, patientLoad: 35,
+                licenseNumber: 'MD901234', joinDate: '2017-05-12',
+                education: 'UCLA Medical School', graduationYear: 2015
+            },
+            {
+                id: 'D005', name: 'Dr. Robert Martinez', specialty: 'Orthopedics', department: 'Surgery',
+                phone: '+1 (555) 789-0123', email: 'robert.martinez@hospital.com',
+                status: 'active', experience: 18, patientLoad: 20,
+                licenseNumber: 'MD567890', joinDate: '2009-09-30',
+                education: 'Yale Medical School', graduationYear: 2005
+            },
+            {
+                id: 'D006', name: 'Dr. Lisa Davis', specialty: 'General Medicine', department: 'Outpatient',
+                phone: '+1 (555) 654-3210', email: 'lisa.davis@hospital.com',
+                status: 'active', experience: 10, patientLoad: 28,
+                licenseNumber: 'MD234567', joinDate: '2015-02-14',
+                education: 'University of Pennsylvania', graduationYear: 2012
+            }
+        ];
+
+        let filteredDoctors = [...doctorsData];
+        let currentPage = 1;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderDoctors();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+            document.getElementById('statusFilter').addEventListener('change', applyFilters);
+            document.getElementById('specialtyFilter').addEventListener('change', applyFilters);
+            document.getElementById('departmentFilter').addEventListener('change', applyFilters);
+            document.getElementById('sortBy').addEventListener('change', applySorting);
+        }
+
+        function renderDoctors() {
+            const tableBody = document.getElementById('doctorsTableBody');
+            tableBody.innerHTML = '';
+
+            filteredDoctors.forEach(doctor => {
+                const row = createDoctorRow(doctor);
+                tableBody.appendChild(row);
+            });
+        }
+
+        function createDoctorRow(doctor) {
+            const row = document.createElement('tr');
+            const initials = doctor.name.split(' ').map(n => n[0]).join('').replace('Dr.', '');
+            const statusText = doctor.status.charAt(0).toUpperCase() + doctor.status.slice(1);
+
+            row.innerHTML = `
+                <td>
+                    <div class="patient-name-cell">
+                        <div class="table-avatar">${initials}</div>
+                        <div>
+                            <div class="patient-name">${doctor.name}</div>
+                            <div class="patient-id-small">${doctor.id}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>${doctor.specialty}</td>
+                <td>${doctor.department}</td>
+                <td>${doctor.phone}</td>
+                <td><span class="status-badge ${doctor.status.replace('-', '')}">${statusText}</span></td>
+                <td>${doctor.experience} years</td>
+                <td>${doctor.patientLoad} patients</td>
+                <td>
+                    <div class="table-actions">
+                        <button class="action-icon view" onclick="viewDoctorDetails('${doctor.id}')" title="View">👁</button>
+                        <button class="action-icon edit" onclick="editDoctor('${doctor.id}')" title="Edit">✏</button>
+                        <button class="action-icon delete" onclick="deleteDoctor('${doctor.id}')" title="Delete">🗑</button>
+                    </div>
+                </td>
+            `;
+
+            return row;
+        }
+
+        function handleSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            filteredDoctors = doctorsData.filter(doctor => {
+                return doctor.name.toLowerCase().includes(searchTerm) ||
+                       doctor.id.toLowerCase().includes(searchTerm) ||
+                       doctor.specialty.toLowerCase().includes(searchTerm) ||
+                       doctor.department.toLowerCase().includes(searchTerm);
+            });
+            renderDoctors();
+        }
+
+        function applyFilters() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const specialtyFilter = document.getElementById('specialtyFilter').value;
+            const departmentFilter = document.getElementById('departmentFilter').value;
+            
+            filteredDoctors = doctorsData.filter(doctor => {
+                const statusMatch = !statusFilter || doctor.status === statusFilter;
+                const specialtyMatch = !specialtyFilter || doctor.specialty.toLowerCase().includes(specialtyFilter);
+                const departmentMatch = !departmentFilter || doctor.department.toLowerCase().includes(departmentFilter);
+                
+                return statusMatch && specialtyMatch && departmentMatch;
+            });
+            renderDoctors();
+        }
+
+        function applySorting() {
+            const sortBy = document.getElementById('sortBy').value;
+            
+            filteredDoctors.sort((a, b) => {
+                switch(sortBy) {
+                    case 'name':
+                        return a.name.localeCompare(b.name);
+                    case 'specialty':
+                        return a.specialty.localeCompare(b.specialty);
+                    case 'experience':
+                        return b.experience - a.experience;
+                    case 'patients':
+                        return b.patientLoad - a.patientLoad;
+                    default:
+                        return 0;
+                }
+            });
+            renderDoctors();
+        }
+
+        // Modal functions
+        function viewDoctorDetails(doctorId) {
+            const doctor = doctorsData.find(d => d.id === doctorId);
+            if (doctor) {
+                const initials = doctor.name.split(' ').map(n => n[0]).join('').replace('Dr.', '');
+                document.getElementById('modalAvatar').textContent = initials;
+                document.getElementById('modalName').textContent = doctor.name;
+                document.getElementById('modalId').textContent = `Doctor ID: ${doctor.id}`;
+                document.getElementById('modalStatus').textContent = doctor.status.charAt(0).toUpperCase() + doctor.status.slice(1);
+                document.getElementById('modalStatus').className = `status-badge ${doctor.status.replace('-', '')}`;
+                
+                document.getElementById('modalDetails').innerHTML = `
+                    <div class="detail-section">
+                        <h4>Professional Info</h4>
+                        <p><strong>Specialty:</strong> ${doctor.specialty}</p>
+                        <p><strong>Department:</strong> ${doctor.department}</p>
+                        <p><strong>Experience:</strong> ${doctor.experience} years</p>
+                        <p><strong>License:</strong> ${doctor.licenseNumber}</p>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Contact Info</h4>
+                        <p><strong>Phone:</strong> ${doctor.phone}</p>
+                        <p><strong>Email:</strong> ${doctor.email}</p>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Education</h4>
+                        <p><strong>Medical School:</strong> ${doctor.education}</p>
+                        <p><strong>Graduation:</strong> ${doctor.graduationYear}</p>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Work Info</h4>
+                        <p><strong>Join Date:</strong> ${formatDate(doctor.joinDate)}</p>
+                        <p><strong>Current Patients:</strong> ${doctor.patientLoad}</p>
+                    </div>
+                `;
+                
+                document.getElementById('doctorModal').classList.add('show');
+            }
+        }
+
+        function closeDoctorModal() {
+            document.getElementById('doctorModal').classList.remove('show');
+        }
+
+        function addNewDoctor() {
+            document.getElementById('addDoctorModal').classList.add('show');
+        }
+
+        function closeAddDoctorModal() {
+            document.getElementById('addDoctorModal').classList.remove('show');
+            clearDoctorForm();
+        }
+
+        function clearDoctorForm() {
+            document.getElementById('addDoctorForm').reset();
+            document.getElementById('successMessage').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        function saveDoctor() {
+            const form = document.getElementById('addDoctorForm');
+            const formData = new FormData(form);
+            
+            // Basic validation
+            const requiredFields = ['firstName', 'lastName', 'dateOfBirth', 'phone', 'email', 'licenseNumber', 'specialty', 'department', 'experience', 'joinDate'];
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                const element = document.getElementById(field);
+                if (!element.value.trim()) {
+                    isValid = false;
+                    element.style.borderColor = '#ef4444';
+                } else {
+                    element.style.borderColor = '#e2e8f0';
+                }
+            });
+            
+            if (!isValid) {
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('successMessage').style.display = 'none';
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('saveButtonText').style.display = 'none';
+            document.getElementById('saveSpinner').style.display = 'inline-block';
+            
+            // Simulate API call
+            setTimeout(() => {
+                document.getElementById('saveButtonText').style.display = 'inline';
+                document.getElementById('saveSpinner').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'block';
+                document.getElementById('errorMessage').style.display = 'none';
+                
+                setTimeout(() => {
+                    closeAddDoctorModal();
+                    // Here you would typically refresh the doctors list
+                }, 2000);
+            }, 2000);
+        }
+
+        function editDoctor(doctorId) {
+            alert(`Edit doctor ${doctorId}\n(This would open the edit form with doctor data)`);
+        }
+
+        function deleteDoctor(doctorId) {
+            if (confirm('Are you sure you want to delete this doctor? This action cannot be undone.')) {
+                alert(`Doctor ${doctorId} deleted successfully\n(This would remove the doctor from the system)`);
+                // Here you would typically remove from the array and re-render
+            }
+        }
+
+        function importDoctors() {
+            alert('Import Doctors functionality\n(This would open a file picker to import doctor data)');
+        }
+
+        function exportDoctors() {
+            alert('Export Doctors functionality\n(This would download doctor data as CSV/Excel)');
+        }
+
+        // Pagination functions
+        function changePage(direction) {
+            const newPage = currentPage + direction;
+            if (newPage >= 1 && newPage <= 3) {
+                goToPage(newPage);
+            }
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            document.querySelectorAll('.page-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.page-btn:nth-child(${page + 1})`).classList.add('active');
+            
+            // Here you would typically load the specific page data
+            alert(`Loading page ${page} data...`);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric', 
+                year: 'numeric' 
+            });
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal-overlay')) {
+                e.target.classList.remove('show');
+            }
+        });
+
+    </script>
+    <script src="/js/headerScript.js"></script>
+</body>
+</html>

@@ -39,11 +39,15 @@ function logout() {
     popup.confirm(
         'Are you sure you want to logout?',
         () => {
-            window.location.href = '/login'; // Redirect to login page
-        },
-        {
-            confirmText: 'Yes',
-            cancelText: 'No'
+            //window.location.href = '/login'; // Redirect to login page
+            fetch('http://localhost:8080/api/users/logout', {
+            method: "POST"
+            })
+            .then(res => res.json())
+            .then(data => {
+                window.location.href = "/login";
+            })
+            .catch(err => console.error(err));
         }
     );
 }

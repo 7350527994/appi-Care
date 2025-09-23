@@ -232,29 +232,49 @@ fetch("http://localhost:8080/api/patient/all")
                 comments: document.getElementById('comments').value,
                 apppointmentDate: document.getElementById('apppointmentDate').value,
                 curComments: document.getElementById('curComments').value,
-                age: calculateAge(document.getElementById('dateOfBirth').value)
+                age: calculateAge(document.getElementById('dateOfBirth').value),
+                patientId: document.getElementById('patientIdHidden').value
             };
 
             // Simulate API call
             try {
-                // Call your backend signup API
-                const response = await fetch("http://localhost:8080/api/patient/save", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(patientData)
-                });
-
-                if (response.ok) {
-                const data =  await response.json();
-                //console.log("Saved user:", data);
-                //alert(data.message);
-                popup.success(data.message, {
+                if (patientData.patientId !== ''){
+                    const response = await fetch(`http://localhost:8080/api/patient/update/${patientData.patientId}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(patientData)
+                    });
+                    if (response.ok) {
+                        const data =  await response.json();
+                        popup.success(data.message, {
                             onConfirm: () => {
                                 window.location.href = '/patient'; // Redirect after OK is clicked
                             }
                         });
-                } else {
-                    alert("Save failed.");
+                    } else {
+                        alert("Save failed.");
+                    }
+                }
+                else{
+                    // Call your backend signup API
+                    const response = await fetch("http://localhost:8080/api/patient/save", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(patientData)
+                    });
+
+                    if (response.ok) {
+                        const data =  await response.json();
+                        //console.log("Saved user:", data);
+                        //alert(data.message);
+                        popup.success(data.message, {
+                            onConfirm: () => {
+                                window.location.href = '/patient'; // Redirect after OK is clicked
+                            }
+                        });
+                    } else {
+                        alert("Save failed.");
+                    }
                 }
             } 
             catch (error) {
@@ -406,6 +426,7 @@ fetch("http://localhost:8080/api/patient/all")
                 .then(res => res.json())
                 .then(patient => {
                     fillPatientForm(patient);
+                    document.getElementById("patientIdHidden").value = patientId;
                     document.getElementById('addPatientModal').classList.add('show');
                     document.body.style.overflow = 'hidden';
                 });
@@ -473,9 +494,36 @@ fetch("http://localhost:8080/api/patient/all")
 
 
         function deletePatient(patientId) {
-            if (confirm('Are you sure you want to delete this patient?')) {
-                console.log('Delete patient:', patientId);
-            }
+            popup.confirm('Are you sure you want to delete this patient?', () => {
+                fetch(`http://localhost:8080/api/patient/delete/${patientId}`, {
+                method: "DELETE"
+            })
+            .then(async response => {
+                const data = await response.json(); // parse JSON
+                console.log(data);
+                console.log(response);
+                if (response.ok) {
+                    //alert(response.message);
+                    //popup.success(data.message);
+                    popup.success(data.message, {
+                        onConfirm: () => {
+                            // Remove deleted patient from local array
+                            patientsData = patientsData.filter(p => p.id !== patientId);
+                            filteredPatients = filteredPatients.filter(p => p.id !== patientId);
+
+                            // Re-render table
+                            renderPatients();
+                        }
+                    });
+                } else {
+                    popup.error("Deletion failed!");
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                popup.error("An error occurred while deleting patient.");
+            });      
+            });
         }
 
         function changePage(direction) {
@@ -491,7 +539,20 @@ fetch("http://localhost:8080/api/patient/all")
         }
 
         function exportData() {
-            console.log('Export data');
+                // Backend URL for Excel export
+                const url = "http://localhost:8080/api/patient/export/excel";
+
+                // Create temporary link element
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "patients.xlsx"; // filename for download
+                document.body.appendChild(link);
+
+                // Trigger click
+                link.click();
+
+                // Clean up
+                document.body.removeChild(link);
         }
 
         function openProfile() {

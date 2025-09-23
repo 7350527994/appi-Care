@@ -4,6 +4,8 @@ package com.ams.appi.controller;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import jakarta.servlet.http.HttpSession;
+
 @Controller
 public class loginController {
 
@@ -18,13 +20,30 @@ public class loginController {
     }
 
     @GetMapping("/welcome")
-    public String welcomePage() {
-        return "welcome"; // returns welcome.html from templates
+    public String welcomePage(HttpSession session) {
+        if (session.getAttribute("id") != null) {
+            return "welcome"; // user is logged in
+        } else {
+            return "login"; // user not logged in
+        }
     }
 
     @GetMapping("/patient")
-    public String patientPage() {
-        return "patient"; // returns patient.html from templates
+    public String patientPage(HttpSession session) {
+        if (session.getAttribute("id") != null) {
+            return "patient"; // user is logged in
+        } else {
+            return "login"; // user not logged in
+        }
+    }
+
+    @GetMapping("/doctor")
+    public String doctorPage(HttpSession session) {
+        if (session.getAttribute("id") != null) {
+            return "doctor"; // user is logged in
+        } else {
+            return "login"; // user not logged in
+        }
     }
 
     @GetMapping("/header")
