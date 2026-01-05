@@ -18,13 +18,11 @@ function setActive(element, module) {
 function navigateToModule(module) {
     const moduleNames = {
         'patients': '/patient',
-        'doctors': 'Doctor Management',
-        'appointments': 'Appointments System',
-        'treatments': 'Treatment Records',
-        'records': 'Medical Records',
-        'billing': 'Billing & Reports',
-        'reports': 'Reports Dashboard',
-        'settings': 'System Settings'
+        'doctors': '/doctor',
+        'appointments': '/appointments',
+        'treatments': '/treatment',
+        'reports': '/reports',
+        'settings': '/settings'
     };
 
     //alert(`Opening ${moduleNames[module]} Module...\n(This would navigate to the specific module)`);

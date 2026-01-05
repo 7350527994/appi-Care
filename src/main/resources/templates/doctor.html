@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Doctor Management - Appi Care</title>
     <link rel="stylesheet" href="/css/welcomeStyle.css">
-    <link rel="stylesheet" href="/css/patientStyle.css">
+    <link rel="stylesheet" href="/css/doctorStyle.css">
     <script src="/js/popupScript.js"></script>
     <link rel="stylesheet" href="/css/popupStyle.css">
+    <link rel="stylesheet" href="/css/botStyle.css">
     
 </head>
 <body>
@@ -15,10 +16,18 @@
     <div id="header"></div>
 
     <main class="stats-section">
-        <div class="page-actions">
-            <button class="action-btn secondary" onclick="importDoctors()">📥 Import</button>
-            <button class="action-btn secondary" onclick="exportDoctors()">📤 Export</button>
-            <button class="action-btn primary" onclick="addNewDoctor()">+ Add Doctor</button>
+        <div class="header-content">
+
+            <div class="page-info">
+            </div>
+
+            <div class="header-right">
+                <div class="header-actions" style="padding-bottom: 5px;">
+                    <!---<button class="action-btn secondary" onclick="importDoctors()">📥 Import</button>--->
+                    <button class="action-btn secondary" onclick="exportDoctors()">📤 Export</button>
+                    <button class="action-btn primary" onclick="addNewDoctor()">+ Add Doctor</button>
+                </div>
+            </div>
         </div>
 
         <!-- Stats Cards -->

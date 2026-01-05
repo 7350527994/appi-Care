@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appi Care Chatbot</title>
+    
+</head>
+<body>
+    <!-- Demo Content -->
+    <!--<div class="demo-content">
+        <h1 class="demo-title">Appi Care Chatbot</h1>
+        <p class="demo-description">
+            Your AI healthcare assistant is ready to help! Click the chat icon at the bottom right corner to start a conversation.
+        </p>
+        <p class="demo-description" style="font-size: 0.9rem; margin-top: 1rem;">
+            Ask about appointments, symptoms, medical records, or general health queries.
+        </p>
+    </div>-->
+
+    <!-- Chatbot Widget -->
+    <div class="chatbot-widget">
+        <!-- Chat Button -->
+        <button class="chat-button" id="chatButton">
+            <span class="chat-icon">💬</span>
+            <span class="close-icon">✕</span>
+            <span class="notification-badge" id="notificationBadge">3</span>
+        </button>
+
+        <!-- Chat Window -->
+        <div class="chat-window" id="chatWindow">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="chat-header-avatar">🏥</div>
+                <div class="chat-header-info">
+                    <div class="chat-header-title">Appi Care Assistant</div>
+                    <div class="chat-header-status">
+                        <span class="status-dot"></span>
+                        <span>Online - Here to help</span>
+                    </div>
+                </div>
+                <button class="chat-minimize" id="minimizeBtn">−</button>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chatMessages">
+                <!-- Welcome Message -->
+                <div class="message bot">
+                    <div class="message-avatar">🏥</div>
+                    <div class="message-content">
+                        <div class="welcome-card">
+                            <div class="welcome-title">Welcome to Appi Care! 👋</div>
+                            <div class="welcome-text">
+                                I'm your healthcare assistant. I can help you with:
+                                <br>• Booking appointments
+                                <br>• Checking symptoms
+                                <br>• Finding doctors
+                                <br>• Accessing medical records
+                            </div>
+                        </div>
+                        <div class="message-time">Just now</div>
+                    </div>
+                </div>
+
+                <!-- Quick Replies -->
+                <div class="message bot">
+                    <div class="message-avatar">🏥</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            How can I assist you today?
+                        </div>
+                        <div class="quick-replies">
+                            <button class="quick-reply-btn" onclick="sendQuickReply('Book Appointment')">📅 Book Appointment</button>
+                            <button class="quick-reply-btn" onclick="sendQuickReply('Find Doctor')">👨‍⚕️ Find Doctor</button>
+                            <button class="quick-reply-btn" onclick="sendQuickReply('Check Symptoms')">🩺 Check Symptoms</button>
+                            <button class="quick-reply-btn" onclick="sendQuickReply('Medical Records')">📋 Medical Records</button>
+                        </div>
+                        <div class="message-time">Just now</div>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator -->
+                <div class="message bot">
+                    <div class="message-avatar">🏥</div>
+                    <div class="message-content">
+                        <div class="typing-indicator" id="typingIndicator">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-area">
+                <div class="chat-input-wrapper">
+                    <input 
+                        type="text" 
+                        class="chat-input" 
+                        id="chatInput" 
+                        placeholder="Type your message..."
+                        autocomplete="off"
+                    >
+                    <button class="send-button" id="sendButton">
+                        ➤
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

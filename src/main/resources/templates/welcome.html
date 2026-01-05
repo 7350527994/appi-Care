@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/css/welcomeStyle.css">
     <script src="/js/popupScript.js"></script>
     <link rel="stylesheet" href="/css/popupStyle.css">
+    <link rel="stylesheet" href="/css/botStyle.css">
 </head>
 <body>
     <div id="header"></div>
@@ -122,6 +123,7 @@
                 </div>
             </div>
         </div>
+        <div id="bot"></div>
     </section>
 
     <script src="/js/welcomeScript.js"></script>
@@ -131,6 +133,16 @@
         .then(response => response.text())
         .then(data => {
             document.getElementById('header').innerHTML = data;
+        });
+
+        fetch('/bot')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('bot').innerHTML = data;        
+            // now load the botScript.js AFTER bot HTML is ready
+            const script = document.createElement('script');
+            script.src = '/js/botScript.js';
+            document.body.appendChild(script);
         });
     </script>
     <script src="/js/headerScript.js"></script>

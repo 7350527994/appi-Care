@@ -50,4 +50,9 @@ public class loginController {
     public String headerPage() {
         return "header"; // returns patient.html from templates
     }
+
+    @GetMapping("/bot")
+    public String botPage() {
+        return "bot"; // returns patient.html from templates
+    }
 }
